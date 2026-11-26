@@ -1,45 +1,29 @@
 // ==UserScript==
 // @name         Twitter Cleaner
-// @namespace    https://soulogic.com/
-// @version      2.6
-// @description  hide twitter link
-// @author       Zheng Kai
+// @namespace    http://tampermonkey.net/
+// @version      2026-11-14
+// @description  try to take over the world!
+// @author       You
 // @match        https://x.com/*
-// @match        https://twitter.com/*
-// @icon         https://www.google.com/s2/favicons?sz=64&domain=twitter.com
+// @icon         https://www.google.com/s2/favicons?sz=64&domain=x.com
 // @grant        GM_addStyle
 // ==/UserScript==
 
-GM_addStyle(`
-a[aria-label="社群"],
-a[aria-label="Premium"],
-a[href="/i/premium_sign_up"],
-a[href="/i/premium-business"],
-div[data-testid="super-upsell-UpsellCardRenderProperties"],
-div[data-testid="verified_profile_visitor_upsell"],
-div[data-testid="analytics-preview"],
-div[style*="background-color: rgb(0, 67, 41)"],
-div[style*="background-color: rgb(22, 24, 28)"],
-div[data-testid="chat-drawer-main"],
-div[data-testid="GrokDrawerHeader"],
-div#twitter-bird-shield-content,
-a[href="/i/premium-business"],
-a[href="/i/jf/creators/studio"],
-div.mark-container {
-	display: none !important;
-}
-`);
-
 (() => {
-	const clean = (o) => {
-		o.classList.add('ignore');
-		if (o.innerHTML === "广告") {
-			console.log('delete', o);
-			o.closest('article').style.display = "none";
-		};
-	};
-	const loop = () => {
-		document.querySelectorAll('*:not(a) > div[style*="color: rgb(113, 118, 123)"]:not(:has(a)):has(> span:only-child) > span:not(.ignore)').forEach(clean);
-	};
-	setInterval(loop, 100);
+	'use strict';
+
+	GM_addStyle(`
+        a[href="/explore"],
+        a[href="/i/calls"],
+        a[href="/i/chat"],
+        a[href="/i/premium_sign_up"],
+        a[href="/i/connect_people"],
+        div:has(> div > button[data-testid="dismiss-button"]),
+        div:has(> aside[aria-label="推荐关注"]),
+        div:has(> div > button[aria-label="Grok"]),
+        div:has(> div > button[aria-label="聊天"]),
+        div:has(> aside[aria-label="订阅 Premium"]) {
+            display: none !important;
+        }
+    `);
 })();
