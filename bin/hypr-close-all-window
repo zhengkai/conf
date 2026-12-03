@@ -4,6 +4,8 @@ if [ -z "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
 	exit
 fi
 
-hyprctl clients -j | jq -r '.[].address' | while read addr; do
-	hyprctl dispatch closewindow "address:${addr}";
-done
+hyprctl eval '
+for _, window in ipairs(hl.get_windows()) do
+    hl.dispatch(hl.dsp.window.close({ window = window }))
+end
+'
