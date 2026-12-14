@@ -32,9 +32,12 @@ function setAction(key, action, options)
 	)
 end
 
-setKey("0", "~/conf/hypr/script/chrome-default.sh")
-setKey("minus", "~/conf/hypr/script/chrome-pad.sh")
-setKey("equal", "~/conf/hypr/script/chrome-office.sh")
+local chrome = require("./script/chrome")
+
+setAction("0", chrome.switchDefault)
+setAction("minus", chrome.switchPad)
+setAction("equal", chrome.switchOffice)
+
 setKey("F7", "~/conf/hypr/script/start-kvm.sh")
 -- setKey("Q", "~/conf/hypr/script/switch-qq.sh")
 -- setKey("G", "~/conf/hypr/script/switch-steam.sh")
