@@ -6,9 +6,11 @@ local vars = require("./common")
 
 hl.monitor({
 	output = vars.m1,
-	mode = "3840x2160@120.00",
+	mode = "3840x2160@60.00",
 	position = "0x0",
 	scale = 2,
+	bitdepth = 10,
+	cm = "srgb",
 })
 
 hl.monitor({
@@ -16,6 +18,8 @@ hl.monitor({
 	mode = "3840x2160@120.00",
 	position = "0x1080",
 	scale = 2,
+	bitdepth = 10,
+	cm = "srgb",
 })
 
 --#################
