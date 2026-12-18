@@ -4,6 +4,12 @@
 
 local vars = require("./common")
 
+hl.config({
+	render = {
+		cm_auto_hdr = 0,
+	},
+})
+
 hl.monitor({
 	output = vars.m1,
 	mode = "3840x2160@60.00",
