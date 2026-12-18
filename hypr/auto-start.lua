@@ -14,7 +14,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("wl-paste --type image --watch cliphist store")
 
 	wezterm.start()
-	chrome.start_chrome_default()
+	chrome.start_default()
 	-- hl.exec_cmd("~/conf/hypr/script/kvm-win11.sh")
 	-- hl.exec_cmd("~/conf/hypr/script/start-qq.sh")
 	-- hl.exec_cmd("~/conf/hypr/script/init-chrome-default.sh")

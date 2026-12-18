@@ -1,13 +1,21 @@
-hl.window_rule({
-	match = { class = "QQ" },
-	workspace = "name:qq",
-})
+local vars = require("./common")
 
-hl.window_rule({
-	match = { class = "wechat" },
-	workspace = "name:qq",
-})
+for i = 1, 6 do
+	hl.workspace_rule({
+		workspace = tostring(i),
+		monitor = vars.m2,
+	})
+end
 
+for i = 7, 9 do
+	hl.workspace_rule({
+		workspace = tostring(i),
+		monitor = vars.m1,
+	})
+end
+
+hl.window_rule({ match = { class = "QQ" }, workspace = "name:qq" })
+hl.window_rule({ match = { class = "wechat" }, workspace = "name:qq" })
 hl.window_rule({
 	match = { class = "QQ", title = "设置" },
 	float = true,
