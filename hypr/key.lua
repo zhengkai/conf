@@ -50,8 +50,24 @@ setKey("H", "cliphist list | rofi -dmenu | cliphist decode | wl-copy")
 
 -- Applications
 setKey("T", vars.terminal)
-setKey("E", vars.fileManager)
 setKey("R", vars.menu)
+
+-- setKey("E", vars.fileManager)
+setAction("E", function()
+	local ws = hl.get_active_special_workspace()
+		or hl.get_active_workspace()
+
+	if not ws then return end
+
+	for _, win in ipairs(hl.get_workspace_windows(ws)) do
+		if win.class == "org.gnome.Nautilus" then
+			hl.dispatch(hl.dsp.focus({ window = win }))
+			return
+		end
+	end
+
+	hl.dispatch(hl.dsp.exec_cmd(vars.fileManager))
+end)
 
 setKey("O", 'hyprctl reload && notify-send -t 1000 "hyprctl reload"')
 
