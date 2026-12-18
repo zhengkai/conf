@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+case $# in
+    1)
+        exec nc -zvw 3 localhost "$1"
+        ;;
+    2)
+        exec nc -zvw 3 "$1" "$2"
+        ;;
+    *)
+        echo "Usage: port [host] <port>" >&2
+        exit 2
+        ;;
+esac
