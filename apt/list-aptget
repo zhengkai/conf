@@ -55,8 +55,6 @@ net-tools
 node-ws
 openssh-server
 parallel
-php-cli
-php-mbstring
 protobuf-compiler
 pwgen
 python3-dev
