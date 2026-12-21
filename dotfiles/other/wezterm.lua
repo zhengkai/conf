@@ -114,5 +114,8 @@ config.disable_default_key_bindings = true
 config.keys = {
 	{ key = 'v',     mods = 'SHIFT|CTRL', action = wezterm.action.PasteFrom 'Clipboard' },
 	{ key = "Space", mods = "CTRL",       action = 'Nop' },
+
+	-- 为了在 codex 里 shift+enter 换行转为 alt+enter
+	{ key = "Enter", mods = "SHIFT",      action = wezterm.action.SendString("\x1b\r") },
 }
 return config
