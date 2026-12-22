@@ -82,6 +82,12 @@ hl.window_rule({
 	},
 	workspace = "name:win11",
 })
+hl.window_rule({
+	match = {
+		class = "virt-viewer",
+	},
+	workspace = "name:win11",
+})
 
 -- Ruin
 hl.window_rule({

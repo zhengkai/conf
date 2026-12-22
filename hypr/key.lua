@@ -38,7 +38,10 @@ setAction("0", chrome.switchDefault)
 setAction("minus", chrome.switchPad)
 setAction("equal", chrome.switchOffice)
 
-setKey("F7", "~/conf/hypr/script/start-kvm.sh")
+local kvm = require("./script/kvm")
+setAction("F7", kvm.start)
+
+-- setKey("F7", "~/conf/hypr/script/start-kvm.sh")
 -- setKey("Q", "~/conf/hypr/script/switch-qq.sh")
 -- setKey("G", "~/conf/hypr/script/switch-steam.sh")
 setKey("J", "~/conf/hypr/script/switch-logseq.sh")
@@ -69,7 +72,14 @@ setAction("E", function()
 	hl.dispatch(hl.dsp.exec_cmd(vars.fileManager))
 end)
 
-setKey("O", 'hyprctl reload && notify-send -t 1000 "hyprctl reload"')
+setAction("O", function()
+	hl.exec_cmd("hyprctl reload")
+	hl.notification.create({
+		text = "hyprctl reload",
+		timeout = 1000,
+		icon = "info",
+	})
+end)
 
 setAction("P", window.pseudo())
 
