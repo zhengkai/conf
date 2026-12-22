@@ -1,4 +1,5 @@
 local wezterm = require("./script/wezterm")
+local chatgpt = require("./script/chatgpt")
 local chrome = require("./script/chrome")
 
 hl.on("hyprland.start", function()
@@ -13,6 +14,8 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
 	hl.exec_cmd("wl-paste --type image --watch cliphist store")
 
+	chatgpt.start()
+
 	wezterm.start()
 	chrome.start_default()
 	-- hl.exec_cmd("~/conf/hypr/script/kvm-win11.sh")
@@ -26,4 +29,8 @@ hl.on("hyprland.start", function()
 
 	-- D-Bus environment
 	hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY")
+
+	hl.dispatch(hl.dsp.focus({
+		workspace = "name:wezterm",
+	}))
 end)

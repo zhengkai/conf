@@ -13,10 +13,10 @@ function M.start()
 	})
 end
 
-function M.toggle_wezterm()
+function M.toggle()
 	local current = hl.get_active_workspace()
 
-	if current.name == WORKSPACE then
+	if current and current.name == WORKSPACE then
 		hl.dispatch(hl.dsp.focus({
 			last = true,
 		}))

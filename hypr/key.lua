@@ -4,7 +4,7 @@ local window = hl.dsp.window
 local focus = hl.dsp.focus
 
 local wezterm = require("./script/wezterm")
-hl.bind("XF86Launch6", wezterm.toggle_wezterm, {
+hl.bind("XF86Launch6", wezterm.toggle, {
 	locked = true,
 })
 
@@ -40,6 +40,9 @@ setAction("equal", chrome.switchOffice)
 
 local kvm = require("./script/kvm")
 setAction("F7", kvm.start)
+
+local chatgpt = require("./script/chatgpt")
+setAction("G", chatgpt.toggle)
 
 -- setKey("F7", "~/conf/hypr/script/start-kvm.sh")
 -- setKey("Q", "~/conf/hypr/script/switch-qq.sh")
@@ -88,7 +91,7 @@ setAction("C", window.close())
 setAction("F", window.fullscreen({ mode = "maximized" }))
 setAction("K", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 
-setKey("I", [[notify-send -t 1000 "$(hyprctl activeworkspace -j | jq -r '[.name, .monitor] | join(" ")')"]])
+setKey("I", [[hyprctl notify -1 1000 0 "$(hyprctl activeworkspace -j | jq -r '[.name, .monitor] | join(" ")')"]])
 
 -- Focus monitors
 setAction("comma", focus({ monitor = "DP-2" }))
