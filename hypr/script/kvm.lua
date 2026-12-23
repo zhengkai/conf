@@ -31,26 +31,26 @@ local function isRunning()
 	)
 
 	if not pipe then
-		return false
+		return nil
 	end
-
-	local running = false
 
 	for line in pipe:lines() do
 		if line == vmName then
-			running = true
-			break
+			pipe:close()
+			return true
 		end
 	end
 
-	pipe:close()
+	if not pipe:close() then
+		return nil
+	end
 
-	return running
+	return false
 end
 
 local function openConsole()
 	hl.exec_cmd(
-		"virt-viewer --connect qemu:///system --full-screen --domain-name " .. vmName
+		"virt-viewer --wait --connect qemu:///system --full-screen --domain-name " .. vmName
 	)
 end
 

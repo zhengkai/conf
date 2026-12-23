@@ -6,13 +6,24 @@ local focus = hl.dsp.focus
 local wezterm = require("./script/wezterm")
 hl.bind("XF86Launch6", wezterm.toggle, {
 	locked = true,
+	dont_inhibit = true,
 })
+
+function bindOptions(options)
+	options = options or {}
+
+	if options.dont_inhibit == nil then
+		options.dont_inhibit = true
+	end
+
+	return options
+end
 
 function setKey(key, command, options)
 	hl.bind(
 		vars.mainMod .. " + " .. key,
 		hl.dsp.exec_cmd(command),
-		options or {}
+		bindOptions(options)
 	)
 end
 
@@ -20,7 +31,7 @@ function setKeyRaw(key, command, options)
 	hl.bind(
 		key,
 		hl.dsp.exec_cmd(command),
-		options or {}
+		bindOptions(options)
 	)
 end
 
@@ -28,7 +39,7 @@ function setAction(key, action, options)
 	hl.bind(
 		vars.mainMod .. " + " .. key,
 		action,
-		options or {}
+		bindOptions(options)
 	)
 end
 
