@@ -26,32 +26,15 @@ local function notify(text)
 end
 
 local function isRunning()
-	local pipe = io.popen(
-		"virsh -c qemu:///system list --state-running --name"
-	)
-
+	local pipe, err = io.popen(virsh .. " domstate " .. vmName)
 	if not pipe then
 		return nil
 	end
 
-	for line in pipe:lines() do
-		if line == vmName then
-			pipe:close()
-			return true
-		end
-	end
+	local state = pipe:read("*l")
+	pipe:close()
 
-	if not pipe:close() then
-		return nil
-	end
-
-	return false
-end
-
-local function openConsole()
-	hl.exec_cmd(
-		"virt-viewer --wait --connect qemu:///system --full-screen --domain-name " .. vmName
-	)
+	return state == "running"
 end
 
 function M.start()
@@ -69,17 +52,17 @@ function M.start()
 	local running = isRunning()
 
 	if running == nil then
-		notify("Failed to query " .. vmName)
+		notify("failed to query " .. vmName)
 		return
 	end
 
-	if not running then
-		notify("Starting " .. vmName)
-		hl.exec_cmd("sudo -n " .. virsh .. " start " .. vmName)
-	end
-
 	if #hl.get_workspace_windows(workspace) == 0 then
-		openConsole()
+		local cmd = "virt-viewer --wait --connect qemu:///system --full-screen --domain-name " .. vmName
+		if not running then
+			cmd = virsh .. " start " .. vmName .. " && " .. cmd
+		end
+		notify("starting " .. vmName)
+		hl.exec_cmd(cmd)
 	end
 end
 
