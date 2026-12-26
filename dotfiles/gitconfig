@@ -5,9 +5,13 @@
 
 [init]
 	defaultBranch = master
+    defaultRefStorageFormat = reftable
 
 [protocol]
 	version = 2
+
+[index]
+    version = 4
 
 [commit]
 	gpgsign = true
@@ -69,6 +73,7 @@
 	untracked = bold 141
 
 [core]
+    untrackedCache = true
 	safecrlf = true
 	attributesfile = ~/conf/dotfiles/.gitattributes
 
@@ -92,3 +97,6 @@
 
 [tag]
 	gpgsign = true
+
+[transfer]
+	fsckObjects = true
