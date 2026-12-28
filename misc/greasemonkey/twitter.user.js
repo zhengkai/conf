@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Twitter Cleaner
 // @namespace    http://tampermonkey.net/
-// @version      2026-12-25
+// @version      2026-12-28
 // @description  try to take over the world!
 // @author       You
 // @match        https://x.com/*
@@ -20,6 +20,7 @@
         a[href="/i/premium_sign_up"],
         a[href="/i/connect_people"],
         div[data-input-modality="pointer"] div[data-slot="xds-callout"],
+        div[aria-live="polite"],
         a[href="/i/jf/creators/studio"],
         aside[aria-label="Get Grok Bot with X Premium"],
         div[data-testid="analytics-preview"],
