@@ -217,8 +217,8 @@ alias iostat='sudo S_COLORS=always iostat -x 1 --pretty -m | grep -vE " (loop[0-
 
 alias nping='TIME="%E" \time nc -w 5 -vz'
 
-alias -g xx='| tr -d "\\n" xt'
-alias -g xt='| tee /dev/tty | wl-copy'
+alias -g xt='| xtee'
+alias -g xx='| xtee -n'
 
 ex () {
 	if [ -f $1 ] ; then

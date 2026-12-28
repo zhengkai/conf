@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Written by OpenAI Codex
+# Show piped text on the terminal and copy it to the clipboard.
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+用法：命令 | xtee [-n] [-q] [-b 后端]
+  -n, --no-newlines    显示和复制前删除所有 LF（与 tr -d '\n' 相同）
+  -q, --quiet          只复制，不回显
+  -b, --backend 后端   auto、osc52、tmux、wl-copy、xclip、xsel、pbcopy
+  -h, --help           显示帮助
+
+默认使用 XTEE_BACKEND 或 auto。SSH 下通过终端复制，本地优先用系统剪贴板。
+zsh：alias -g xt='| xtee' xx='| xtee -n'
+EOF
+}
+
+die() {
+    printf 'xtee: %s\n' "$1" >&2
+    exit 1
+}
+
+strip_lf=false
+preview=true
+backend=${XTEE_BACKEND:-auto}
+while (( $# )); do
+    case $1 in
+        -n|--no-newlines) strip_lf=true ;;
+        -q|--quiet) preview=false ;;
+        -b|--backend)
+            (( $# > 1 )) || die "$1 需要指定后端"
+            backend=$2
+            shift ;;
+        -h|--help) usage; exit 0 ;;
+        *) die "未知参数 $1，请查看 xtee --help" ;;
+    esac
+    shift
+done
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+choose_backend() {
+    # SSH may also set DISPLAY when X11 forwarding is enabled.
+    if [[ -z ${SSH_TTY:-}${SSH_CLIENT:-}${SSH_CONNECTION:-} ]]; then
+        if [[ -n ${WAYLAND_DISPLAY:-} ]] && have wl-copy; then
+            echo wl-copy
+            return
+        fi
+        if [[ -n ${DISPLAY:-} ]]; then
+            if have xclip; then echo xclip; return; fi
+            if have xsel; then echo xsel; return; fi
+        fi
+        if have pbcopy; then echo pbcopy; return; fi
+    fi
+
+    if [[ -n ${TMUX:-} ]] && have tmux; then
+        echo tmux
+    else
+        echo osc52
+    fi
+}
+
+if [[ $backend == auto ]]; then backend=$(choose_backend); fi
+case $backend in
+    osc52) have base64 || die 'OSC 52 需要 base64' ;;
+    tmux|wl-copy|xclip|xsel|pbcopy) have "$backend" || die "找不到 $backend" ;;
+    *) die "未知后端 $backend，请查看 xtee --help" ;;
+esac
+
+# /dev/tty can exist even when this process has no controlling terminal.
+if ! ( : >/dev/tty ) 2>/dev/null; then
+    [[ $backend != osc52 ]] || die 'OSC 52 需要控制终端，SSH 远程命令可用 ssh -t'
+    preview=false
+fi
+
+copy_osc52() {
+    # Encode before command substitution so trailing newlines survive.
+    local payload
+    payload=$(base64 | LC_ALL=C tr -d '\r\n') || return 1
+    printf '\033]52;c;%s\a' "$payload" >/dev/tty
+
+    if [[ ${1:-} == replay ]]; then
+        printf '%s' "$payload" | base64 -d >/dev/tty
+    fi
+}
+
+copy() {
+    case $backend in
+        osc52) copy_osc52 ;;
+        tmux) tmux load-buffer -w - ;;
+        # xclip may keep stdout open after it forks to own the selection.
+        xclip) xclip -selection clipboard >/dev/null ;;
+        xsel) xsel --clipboard --input ;;
+        wl-copy|pbcopy) "$backend" ;;
+    esac
+}
+
+display_and_copy() {
+    if ! "$preview"; then
+        copy
+    elif [[ $backend == osc52 && ( ${TERM:-} == tmux* || ${TERM:-} == screen* ) ]]; then
+        # SSH forwards TERM, but not the local tmux socket. Send OSC 52
+        # before any scrolling text so tmux has no pending rows to flush.
+        copy_osc52 replay
+    else
+        tee /dev/tty | copy
+    fi
+}
+
+if "$strip_lf"; then
+    LC_ALL=C tr -d '\n' | display_and_copy
+else
+    display_and_copy
+fi
