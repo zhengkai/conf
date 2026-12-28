@@ -74,13 +74,20 @@ if ! ( : >/dev/tty ) 2>/dev/null; then
     preview=false
 fi
 
+copy_osc52() {
+    # Encode before command substitution so trailing newlines survive.
+    local payload
+    payload=$(base64 | LC_ALL=C tr -d '\r\n') || return 1
+    printf '\033]52;c;%s\a' "$payload" >/dev/tty
+
+    if [[ ${1:-} == replay ]]; then
+        printf '%s' "$payload" | base64 -d >/dev/tty
+    fi
+}
+
 copy() {
     case $backend in
-        osc52)
-            # Encode before command substitution so trailing newlines survive.
-            local payload
-            payload=$(base64 | LC_ALL=C tr -d '\r\n') || return 1
-            printf '\033]52;c;%s\a' "$payload" >/dev/tty ;;
+        osc52) copy_osc52 ;;
         tmux) tmux load-buffer -w - ;;
         # xclip may keep stdout open after it forks to own the selection.
         xclip) xclip -selection clipboard >/dev/null ;;
@@ -90,10 +97,14 @@ copy() {
 }
 
 display_and_copy() {
-    if "$preview"; then
-        tee /dev/tty | copy
-    else
+    if ! "$preview"; then
         copy
+    elif [[ $backend == osc52 && ( ${TERM:-} == tmux* || ${TERM:-} == screen* ) ]]; then
+        # SSH forwards TERM, but not the local tmux socket. Send OSC 52
+        # before any scrolling text so tmux has no pending rows to flush.
+        copy_osc52 replay
+    else
+        tee /dev/tty | copy
     fi
 }
 
