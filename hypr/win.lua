@@ -86,6 +86,10 @@ hl.window_rule({ match = { class = "virt-viewer" }, workspace = "name:win11" })
 
 -- chatgpt
 hl.window_rule({ match = { class = "chatgpt" }, workspace = "name:chatgpt" })
+hl.workspace_rule({
+	workspace = "name:chatgpt",
+	monitor = vars.m2,
+})
 
 -- Ruin
 hl.window_rule({
