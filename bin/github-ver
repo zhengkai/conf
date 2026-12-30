@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+
+if (( $# < 1 || $# > 2 )) || [[ ! $1 =~ ^[a-zA-Z0-9-]+/[a-zA-Z0-9._-]+$ ]]; then
+    echo "Usage: $0 OWNER/REPO [fallback-version]" >&2
+    exit 2
+fi
+
+url="https://github.com/$1/releases/latest"
+# Keep -q first so ~/.curlrc cannot follow the redirect before we read it.
+if redirect=$(curl -q -fsSI --max-time 15 -o /dev/null -w '%{redirect_url}' "$url" 2>&1); then
+    if [[ $redirect =~ ^https://github\.com/[^/]+/[^/]+/releases/tag/(.+)$ ]]; then
+        printf '%s\n' "${BASH_REMATCH[1]}"
+        exit 0
+    fi
+    error="Unexpected redirect from $url: ${redirect:-none}"
+else
+    error=$redirect
+fi
+
+if [[ -n ${2:-} ]]; then
+    printf '%s\n' "$2"
+else
+    printf '%s\n' "$error" >&2
+    exit 1
+fi

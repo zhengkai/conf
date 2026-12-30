@@ -2,6 +2,8 @@
 
 TARGET_DIR="/backup/${HOSTNAME,,}"
 
+set -o pipefail
+
 if [[ ! -d "$TARGET_DIR" || ! -w "$TARGET_DIR" ]]; then
 	>&2 echo "can not write dir $TARGET_DIR"
 	exit 1
@@ -44,6 +46,8 @@ for DB_NAME in $(echo 'show databases' | mysql -N); do
 		--add-locks \
 		--hex-blob \
 		--quick \
+		--single-transaction \
+		--skip-lock-tables \
 		--databases "$DB_NAME" | gzip --best > "$FILENAME"
 
 	# 只有最近 30 天内有超过 20 个文件，才会删除超过 35 天的老文件
