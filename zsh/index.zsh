@@ -57,8 +57,6 @@ if [ -f /usr/local/lib/libstderred.so ]; then
 	export STDERRED_ESC_CODE=$(echo -e '\e[38;2;255;45;45;48;2;10;10;10m')
 fi
 
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-
 # 将 sudo vi 纠正为 sudoedit
 function sudo_vi_to_sudoedit() {
     BUFFER=${BUFFER/#sudo vi /sudoedit }
