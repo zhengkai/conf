@@ -58,9 +58,12 @@ if [ -f /usr/local/lib/libstderred.so ]; then
 fi
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-# [ -f ~/google-cloud-sdk/path.zsh.inc ] && source ~/google-cloud-sdk/path.zsh.inc
-# [ -f ~/google-cloud-sdk/completion.zsh.inc ] && source ~/google-cloud-sdk/completion.zsh.inc
-[ -x "/usr/local/src/kitty/shell-integration/kitty.zsh" ] && source "/usr/local/src/kitty/shell-integration/kitty.zsh"
-[ -x "/usr/local/bin/ng" ] && source <(ng completion script)
+
+# 将 sudo vi 纠正为 sudoedit
+function sudo_vi_to_sudoedit() {
+    BUFFER=${BUFFER/#sudo vi /sudoedit }
+    zle .accept-line
+}
+zle -N accept-line sudo_vi_to_sudoedit
 
 tabs 4
