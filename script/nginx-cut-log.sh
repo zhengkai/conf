@@ -15,7 +15,21 @@ fi
 
 cd "$LOG_DIR" || exit 1
 
-DATE=$(date --date='TZ="Asia/Shanghai" now' +'%Y%m/%d')
+export TZ="Asia/Shanghai"
+
+while true; do
+    NOW=$(date +%s)
+    NEXT=$(date --date='tomorrow 00:00:00' +%s)
+    WAIT=$((NEXT - NOW))
+
+    if (( WAIT <= 0 )); then
+        break
+    fi
+
+    sleep "$WAIT"
+done
+
+DATE=$(date --date='now' +'%Y%m/%d')
 
 readarray FILE < <( find . -type f \( -name 'access.log' -o -name 'error.log' \) -not -empty )
 
