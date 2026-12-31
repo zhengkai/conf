@@ -5,6 +5,7 @@ alias s='ssh'
 alias todo='vi ~/TODO'
 
 alias sv="sudoedit"
+alias sudovi="sudoedit"
 
 alias cat='sudo cat -v'
 alias vms='vmstat 1'
