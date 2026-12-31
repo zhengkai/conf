@@ -56,6 +56,7 @@ node-ws
 openssh-server
 parallel
 protobuf-compiler
+pssh
 pwgen
 python3-dev
 python3-pip
