@@ -40,4 +40,11 @@ if [ -d "$WORK_ROOT" ] && [ -r "$WORK_ROOT" ]; then
 	cd "$WORK_ROOT"
 fi
 
+# 将 sudo vi 纠正为 sudoedit
+function sudo_vi_to_sudoedit() {
+    BUFFER=${BUFFER/#sudo vi /sudoedit }
+    zle .accept-line
+}
+zle -N accept-line sudo_vi_to_sudoedit
+
 tabs 4
