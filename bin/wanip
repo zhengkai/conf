@@ -1,17 +1,28 @@
 #!/usr/bin/env bash
+set -o pipefail
 
-function checkip() {
-	echo
-	echo "check $1"
-	IP=$(curl -s --max-time 10 --noproxy --ipv4 "$1")
-	IP=${IP##::ffff:}
-	echo
-	echo "  ip: $IP"
-	if [[ -n "$IP" ]]; then
-		echo
-		geoiplookup "$IP"
-	fi
-}
+request=(env -i curl -q -fsS --max-time 10 --ipv4)
+status=0
 
-checkip "https://ifconfig.io/ip"
-checkip "https://doll.9farm.com/ip"
+printf '\ncheck https://ifconfig.io/ip\n\n'
+if ip=$("${request[@]}" https://ifconfig.io/ip) && [[ -n $ip ]]; then
+    ip=${ip##::ffff:}
+    printf '  ip: %s\n\n' "$ip"
+    geoiplookup "$ip" || status=1
+else
+    status=1
+fi
+
+printf '\ncheck https://ipset.9farm.com/\n\n'
+"${request[@]}" https://ipset.9farm.com/ | jq -er '
+    if .ip and .country then
+        "  ip: \(.ip)",
+        "  country: \(.country)",
+        (if .provider then "  provider: \(.provider)" else empty end),
+        (if .isp.name then "  isp: \(.isp.name)" else empty end)
+    else
+        error(.error // "Invalid IPSet response")
+    end
+' || status=1
+
+exit "$status"
