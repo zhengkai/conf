@@ -5,13 +5,10 @@
 
 [init]
 	defaultBranch = master
-    defaultRefStorageFormat = reftable
+	defaultRefStorageFormat = reftable
 
 [protocol]
 	version = 2
-
-[index]
-    version = 4
 
 [commit]
 	gpgsign = true
@@ -72,6 +69,15 @@
 	changed = bold 222
 	untracked = bold 141
 
+[index]
+    version = 4
+
+[transfer]
+    fsckObjects = true
+
+[fetch]
+    writeCommitGraph = true
+
 [core]
     untrackedCache = true
 	safecrlf = true
@@ -97,6 +103,3 @@
 
 [tag]
 	gpgsign = true
-
-[transfer]
-	fsckObjects = true
