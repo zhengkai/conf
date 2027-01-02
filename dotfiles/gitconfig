@@ -5,6 +5,7 @@
 
 [init]
 	defaultBranch = master
+	defaultRefStorageFormat = reftable
 
 [protocol]
 	version = 2
@@ -68,7 +69,17 @@
 	changed = bold 222
 	untracked = bold 141
 
+[index]
+    version = 4
+
+[transfer]
+    fsckObjects = true
+
+[fetch]
+    writeCommitGraph = true
+
 [core]
+    untrackedCache = true
 	safecrlf = true
 	attributesfile = ~/conf/dotfiles/.gitattributes
 
